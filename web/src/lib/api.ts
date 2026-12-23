@@ -1,12 +1,13 @@
 /**
- * Tiny fetch wrapper for the loyainiti backend.
- * - Always sends credentials (session cookie) cross-origin.
+ * Tiny fetch wrapper for the API.
+ * - Calls `/api` on the same origin; Vercel (or Vite in dev) forwards it.
+ * - Sends the session cookie.
  * - Throws on non-2xx with the BE's `{ error, message, details? }` shape.
  */
 
 import { findUnsafeContent, UNSAFE_INPUT_MESSAGE } from './contentGuard';
 
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+export const API_URL = window.location.origin;
 
 export class ApiError extends Error {
   constructor(
@@ -49,7 +50,7 @@ export async function api<T = unknown>(path: string, opts: RequestOpts = {}): Pr
 
   const res = await fetch(buildUrl(path, query), {
     method,
-    credentials: 'include',
+    credentials: 'same-origin',
     headers: {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...headers,

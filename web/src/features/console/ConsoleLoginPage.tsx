@@ -10,12 +10,6 @@ import { useToast } from '../../components/Toast';
 type Form = { email: string; password: string };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Hidden, unlinked admin sign-in. Same Better Auth email/password as the public
- * app, but it lives at /_console/login and routes into the admin console. Access
- * to everything under /_console is additionally gated to role === 'admin', so a
- * non-admin who finds this page and signs in still cannot see the console.
- */
 export function ConsoleLoginPage() {
   const navigate = useNavigate();
   const toast = useToast();

@@ -48,8 +48,7 @@ customer pages for any shop they're a member of).
 ### Authentication
 
 Email + password auth backed by session cookies (`better-auth`). The sign-in screen
-routes new users to a **Customer** or **Business** sign-up flow, and every form carries
-a hidden honeypot field to trap bots. Sign-up collects country + city so the explorer
+routes new users to a **Customer** or **Business** sign-up flow. Sign-up collects country + city so the explorer
 can surface local shops first; passwords require 8+ characters with a letter and a number.
 
 | Sign in | Create account |
