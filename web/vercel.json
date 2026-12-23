@@ -12,6 +12,17 @@
       },
       "transforms": [
         {
+          "type": "request.headers",
+          "op": "set",
+          "target": {
+            "key": "x-proxy-secret"
+          },
+          "args": "${PROXY_SECRET}",
+          "env": [
+            "PROXY_SECRET"
+          ]
+        },
+        {
           "type": "response.headers",
           "op": "delete",
           "target": {
