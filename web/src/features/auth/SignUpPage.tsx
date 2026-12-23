@@ -58,7 +58,7 @@ export function SignUpPage() {
 
   return (
     <AuthLayout
-      title="Create a customer account"
+      title="Create your account"
       subtitle="Collect stamps and unlock rewards at every shop in the network."
       footer={
         <span>

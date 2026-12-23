@@ -4,7 +4,6 @@ import { AppShell } from './components/AppShell';
 import { RequireAuth } from './components/RequireAuth';
 import { SignInPage } from './features/auth/SignInPage';
 import { SignUpPage } from './features/auth/SignUpPage';
-import { SignUpBusinessPage } from './features/auth/SignUpBusinessPage';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
 import { LandingPage } from './features/landing/LandingPage';
@@ -40,9 +39,7 @@ export const router = createBrowserRouter([
     children: [
       // Auth screens (no shell)
       { path: '/sign-in', element: <SignInPage /> },
-      { path: '/sign-up', element: <SignUpPage /> },            // customer
-      { path: '/sign-up/customer', element: <SignUpPage /> },  // explicit customer route from sign-in
-      { path: '/sign-up/business', element: <SignUpBusinessPage /> }, // business owner
+      { path: '/sign-up', element: <SignUpPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
 
@@ -70,11 +67,6 @@ export const router = createBrowserRouter([
           {
             path: 'profile',
             element: <RequireAuth><ProfilePage /></RequireAuth>,
-          },
-          // Onboarding: customer creates a business (promoted to business_owner after)
-          {
-            path: 'onboarding/business',
-            element: <RequireAuth><BusinessProfilePage /></RequireAuth>,
           },
           // Business admin (requires staff role)
           {

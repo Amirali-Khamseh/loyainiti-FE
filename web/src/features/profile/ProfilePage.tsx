@@ -11,7 +11,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Upload, Save, Trash2, UserCircle } from 'lucide-react';
-import { auth } from '../../lib/auth';
 import { api, ApiError } from '../../lib/api';
 import { r2Url } from '../../lib/media';
 import { Button } from '../../components/Button';
@@ -77,7 +76,6 @@ async function presignAndUpload(file: File): Promise<string> {
 export function ProfilePage() {
   const toast = useToast();
   const qc = useQueryClient();
-  const { data: session } = auth.useSession();
   const me = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/api/me') });
 
   const [displayName, setDisplayName] = useState('');
@@ -89,17 +87,16 @@ export function ProfilePage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Hydrate form when data resolves. country/city come from the session since
-  // they are Better Auth user fields; /api/me values take precedence if present.
+  // Fill the form once the profile has loaded.
   useEffect(() => {
     const d = me.data;
     if (!d) return;
     setDisplayName(d.displayName);
     setBio(d.bio ?? '');
-    setCountry(d.country ?? session?.user?.country ?? '');
-    setCity(d.city ?? session?.user?.city ?? '');
+    setCountry(d.country ?? '');
+    setCity(d.city ?? '');
     setAvatarR2Key(d.avatarR2Key);
-  }, [me.data, session]);
+  }, [me.data]);
 
   const saveMut = useMutation({
     mutationFn: () =>

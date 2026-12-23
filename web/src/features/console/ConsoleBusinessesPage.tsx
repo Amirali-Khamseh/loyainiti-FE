@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronUp, UserPlus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Mail, Plus, UserPlus } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
 import { Card } from '../../components/Card';
+import { CountrySelect } from '../../components/CountrySelect';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select';
 import { useToast } from '../../components/Toast';
 
@@ -17,6 +18,8 @@ type AdminBusiness = {
   ownerEmail: string | null;
   createdAt: string;
 };
+
+type Invite = 'sent' | 'failed' | 'not_needed';
 
 export function ConsoleBusinessesPage() {
   const toast = useToast();
@@ -40,9 +43,11 @@ export function ConsoleBusinessesPage() {
         <span className="label">Console</span>
         <h1 className="display-2" style={{ marginTop: 8 }}>Businesses</h1>
         <p className="body-lg" style={{ color: 'var(--fg-2)', marginTop: 8 }}>
-          All businesses including unpublished. Expand to assign staff.
+          Create business accounts, invite their owners and assign staff.
         </p>
       </header>
+
+      <CreateBusinessForm />
 
       <input
         type="search"
@@ -95,6 +100,7 @@ export function ConsoleBusinessesPage() {
                 {expanded === b.id && (
                   <div style={{ padding: '12px 20px 20px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-muted)' }}>
                     <AssignStaffForm businessId={b.id} toast={toast} qc={qc} />
+                    <ResendInvite business={b} />
                   </div>
                 )}
               </div>
@@ -105,6 +111,127 @@ export function ConsoleBusinessesPage() {
           </div>
         )}
       </Card>
+    </div>
+  );
+}
+
+const EMPTY = { name: '', address: '', country: '', city: '', ownerName: '', ownerEmail: '' };
+
+/** Businesses can't sign up themselves, so this is how they join. */
+function CreateBusinessForm() {
+  const toast = useToast();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(EMPTY);
+
+  const field = (key: keyof typeof EMPTY) => ({
+    value: draft[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDraft({ ...draft, [key]: e.target.value }),
+  });
+
+  const mut = useMutation({
+    mutationFn: () =>
+      api<{ name: string; owner: { email: string }; invite: Invite }>('/api/admin/businesses', {
+        method: 'POST',
+        body: {
+          name: draft.name.trim(),
+          address: draft.address.trim() || undefined,
+          country: draft.country || undefined,
+          city: draft.city.trim() || undefined,
+          owner: { name: draft.ownerName.trim(), email: draft.ownerEmail.trim() },
+        },
+      }),
+    onSuccess: ({ name, owner, invite }) => {
+      if (invite === 'sent') {
+        toast.success(`${name} created. We emailed ${owner.email} a link to choose a password.`);
+      } else if (invite === 'not_needed') {
+        toast.success(`${name} created. ${owner.email} already had an account and is now the owner.`);
+      } else {
+        toast.error(`${name} created, but the email to ${owner.email} failed. Expand it below to send it again.`);
+      }
+      setDraft(EMPTY);
+      setOpen(false);
+      qc.invalidateQueries({ queryKey: ['admin-businesses'] });
+      qc.invalidateQueries({ queryKey: ['admin-users'] });
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not create the business'),
+  });
+
+  if (!open) {
+    return (
+      <div>
+        <Button onClick={() => setOpen(true)}>
+          <Plus size={16} /> New business
+        </Button>
+      </div>
+    );
+  }
+
+  const complete =
+    draft.name.trim().length >= 2 && draft.ownerName.trim().length >= 2 && draft.ownerEmail.includes('@');
+
+  return (
+    <Card padding={24}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          mut.mutate();
+        }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+      >
+        <h2 className="h3">New business</h2>
+        <div style={formGrid}>
+          <Input label="Business name" {...field('name')} />
+          <Input label="Address (optional)" {...field('address')} />
+          <CountrySelect
+            label="Country (optional)"
+            value={draft.country}
+            onChange={(country) => setDraft({ ...draft, country })}
+          />
+          <Input label="City (optional)" {...field('city')} />
+          <Input label="Owner name" {...field('ownerName')} />
+          <Input label="Owner email" type="email" {...field('ownerEmail')} />
+        </div>
+        <p className="caption" style={{ color: 'var(--fg-3)', margin: 0 }}>
+          The owner gets an email to choose a password. If the email already has an account, that person
+          becomes the owner.
+        </p>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={mut.isPending} disabled={!complete}>
+            Create business
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+const formGrid: React.CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+  gap: 16,
+};
+
+function ResendInvite({ business }: { business: AdminBusiness }) {
+  const toast = useToast();
+  const mut = useMutation({
+    mutationFn: () => api<{ invite: Invite }>(`/api/admin/businesses/${business.id}/invite`, { method: 'POST' }),
+    onSuccess: ({ invite }) => {
+      if (invite === 'sent') toast.success(`Invite sent to ${business.ownerEmail}`);
+      else if (invite === 'not_needed') toast.info(`${business.ownerEmail} has already chosen a password`);
+      else toast.error('The email could not be sent. Try again later.');
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not send the invite'),
+  });
+
+  return (
+    <div style={{ marginTop: 16 }}>
+      <Button variant="ghost" onClick={() => mut.mutate()} loading={mut.isPending}>
+        <Mail size={16} /> Send owner invite again
+      </Button>
     </div>
   );
 }

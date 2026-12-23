@@ -60,7 +60,6 @@ type MenuItem = {
 type MenuTree = {
   businessId: string;
   businessSlug: string;
-  contentVersion: number;
   menu: {
     id: string;
     kind: 'public' | 'member';

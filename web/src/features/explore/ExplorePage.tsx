@@ -79,6 +79,12 @@ export function ExplorePage() {
   const [searchName, setSearchName] = useState('');
   const [shopsPage, setShopsPage] = useState(0);
 
+  const me = useQuery({
+    queryKey: ['me'],
+    queryFn: () => api<{ country: string | null; city: string | null }>('/api/me'),
+    enabled: !!session,
+  });
+
   // Location filter. Defaults to the signed-in user's city (once, on first load)
   // so customers see their own city first; empty means "everywhere".
   const [filterCountry, setFilterCountry] = useState('');
@@ -102,8 +108,8 @@ export function ExplorePage() {
 
   useEffect(() => {
     if (locationDefaulted) return;
-    if (!session) return;
-    const u = session.user as { country?: string | null; city?: string | null };
+    const u = me.data;
+    if (!u) return;
     if (u.city) {
       setFilterCountry(u.country ?? '');
       setFilterCity(u.city);         // first priority: user's city
@@ -111,7 +117,7 @@ export function ExplorePage() {
       setFilterCountry(u.country);   // second priority: user's country
     }
     setLocationDefaulted(true);
-  }, [session, locationDefaulted]);
+  }, [me.data, locationDefaulted]);
 
   const mainCategories = useQuery({
     queryKey: ['categories-main'],
