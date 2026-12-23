@@ -22,6 +22,7 @@ The browser only ever calls `/api` on its own address. In development, Vite forw
 Hosted on Vercel with `web` as the root directory. `web/vercel.json` forwards `/api` to the backend. Set these environment variables in Vercel:
 
 - `BACKEND_URL`: the backend address, without a trailing slash. Never give it a `VITE_` prefix, which would publish it in the bundle.
+- `PROXY_SECRET`: sent to the backend with every API request. Use the same value there, and never give it a `VITE_` prefix.
 - `VITE_R2_PUBLIC_BASE_URL`: the public address of uploaded images.
 
 ## Stack
