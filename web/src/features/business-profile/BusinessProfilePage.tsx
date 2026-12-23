@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save, Upload, Trash2, Check, ChevronDown } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
-import { auth } from '../../lib/auth';
 import { r2Url } from '../../lib/media';
-import { getActiveBusinessId, setActiveBusinessId } from '../../lib/activeBusiness';
+import { getActiveBusinessId } from '../../lib/activeBusiness';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
 import { CountrySelect } from '../../components/CountrySelect';
@@ -31,7 +29,6 @@ type BusinessDetail = {
   coverR2Key: string | null;
   openingHours: OpeningHours | null;
   isPublished: boolean;
-  contentVersion: number;
   categories: Category[];
   photos: Photo[];
 };
@@ -63,225 +60,13 @@ async function presignAndUpload(kind: UploadKind, businessId: string, file: File
 }
 
 export function BusinessProfilePage() {
-  const location = useLocation();
-  // Onboarding mode = the user reached this page from the /onboarding/* path.
-  // Use path, not localStorage, so stale activeBusinessId never bypasses the wizard.
-  const isOnboarding = location.pathname.startsWith('/onboarding');
   const businessId = getActiveBusinessId();
-
-  if (isOnboarding) return <OnboardingWizard />;
   if (!businessId) return (
     <p className="body" style={{ color: 'var(--fg-2)' }}>
-      No active business. Create one first via the onboarding flow.
+      No business is linked to your account yet.
     </p>
   );
   return <EditBusiness businessId={businessId} />;
-}
-
-/* ===================== Onboarding wizard ===================== */
-
-type Step = 0 | 1 | 2 | 3 | 4;
-const STEP_LABELS = ['Basics', 'Categories', 'Hours', 'Photos', 'Publish'];
-
-function OnboardingWizard() {
-  const toast = useToast();
-  const qc = useQueryClient();
-  const { data: session } = auth.useSession();
-  const [step, setStep] = useState<Step>(0);
-  const [createdId, setCreatedId] = useState<string | null>(null);
-
-  const [draft, setDraft] = useState({ name: '', description: '', address: '', country: '', city: '' });
-  const [categoryIds, setCategoryIds] = useState<string[]>([]);
-  const [hours, setHours] = useState<OpeningHours>(defaultHours());
-  const [photos, setPhotos] = useState<Photo[]>([]);
-
-  // Prefill country/city from what the owner entered at sign-up (stored on the
-  // user). They remain editable here in case a specific shop differs.
-  useEffect(() => {
-    const u = session?.user as { country?: string | null; city?: string | null } | undefined;
-    if (!u) return;
-    setDraft((d) => ({
-      ...d,
-      country: d.country || u.country || '',
-      city: d.city || u.city || '',
-    }));
-  }, [session]);
-
-  const createMut = useMutation({
-    mutationFn: () =>
-      api<{ id: string }>('/api/businesses', {
-        method: 'POST',
-        body: {
-          name: draft.name,
-          description: draft.description || undefined,
-          address: draft.address || undefined,
-          country: draft.country || undefined,
-          city: draft.city || undefined,
-        },
-      }),
-    onSuccess: (b) => {
-      setCreatedId(b.id);
-      setActiveBusinessId(b.id);
-      qc.invalidateQueries({ queryKey: ['my-businesses'] });
-      setStep(1);
-    },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not create business'),
-  });
-
-  const finishMut = useMutation({
-    mutationFn: (publish: boolean) =>
-      api(`/api/businesses/${createdId}`, {
-        method: 'PATCH',
-        body: { categoryIds, openingHours: hours, isPublished: publish },
-      }),
-    onSuccess: async () => {
-      toast.success('Business saved');
-      try {
-        await auth.getSession({ query: { disableCookieCache: true } });
-      } catch {
-        /* non-fatal */
-      }
-      window.location.assign('/admin/business');
-    },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not save'),
-  });
-
-  return (
-    <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <header>
-        <span className="label">Onboarding · {STEP_LABELS[step]}</span>
-        <h1 className="display-2" style={{ marginTop: 8 }}>
-          Set up your business
-        </h1>
-      </header>
-
-      <Stepper step={step} />
-
-      {step === 0 && (
-        <Card padding={32} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Input
-            label="Business name"
-            value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          />
-          <Input
-            label="Description"
-            value={draft.description}
-            onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-            placeholder="Specialty coffee + pastries"
-          />
-          <Input
-            label="Address"
-            value={draft.address}
-            onChange={(e) => setDraft({ ...draft, address: e.target.value })}
-            placeholder="Via Roma 12"
-          />
-          <CountrySelect
-            value={draft.country}
-            onChange={(v) => setDraft({ ...draft, country: v })}
-          />
-          <Input
-            label="City"
-            value={draft.city}
-            onChange={(e) => setDraft({ ...draft, city: e.target.value })}
-            placeholder="Milan"
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button
-              onClick={() => createMut.mutate()}
-              loading={createMut.isPending}
-              disabled={draft.name.trim().length < 2}
-            >
-              Create & continue
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      {step === 1 && createdId && (
-        <Card padding={32} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <CategoryPicker selected={categoryIds} onChange={setCategoryIds} />
-          <WizardNav onBack={() => setStep(0)} onNext={() => setStep(2)} />
-        </Card>
-      )}
-
-      {step === 2 && (
-        <Card padding={32} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <HoursEditor value={hours} onChange={setHours} />
-          <WizardNav onBack={() => setStep(1)} onNext={() => setStep(3)} />
-        </Card>
-      )}
-
-      {step === 3 && createdId && (
-        <Card padding={32} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <PhotoManager businessId={createdId} photos={photos} onChange={setPhotos} />
-          <WizardNav onBack={() => setStep(2)} onNext={() => setStep(4)} />
-        </Card>
-      )}
-
-      {step === 4 && (
-        <Card padding={32} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <h3 className="h3">Ready to go live?</h3>
-          <p className="body" style={{ color: 'var(--fg-2)' }}>
-            Publishing makes your business visible on the public explorer. You can change everything
-            later from the Profile page.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-            <Button variant="ghost" onClick={() => setStep(3)}>
-              Back
-            </Button>
-            <div style={{ display: 'flex', gap: 12 }}>
-              <Button
-                variant="ghost"
-                onClick={() => finishMut.mutate(false)}
-                loading={finishMut.isPending}
-              >
-                Save as draft
-              </Button>
-              <Button onClick={() => finishMut.mutate(true)} loading={finishMut.isPending}>
-                Publish
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
-    </div>
-  );
-}
-
-function Stepper({ step }: { step: number }) {
-  return (
-    <div style={{ display: 'flex', gap: 8 }}>
-      {STEP_LABELS.map((label, i) => (
-        <div key={label} style={{ flex: 1, textAlign: 'center' }}>
-          <div
-            style={{
-              height: 4,
-              borderRadius: 6,
-              background: i <= step ? 'var(--action)' : 'var(--border-default)',
-            }}
-          />
-          <span
-            className="caption"
-            style={{ color: i <= step ? 'var(--action)' : 'var(--fg-3)', marginTop: 6, display: 'block' }}
-          >
-            {label}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function WizardNav({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-      <Button variant="ghost" onClick={onBack}>
-        Back
-      </Button>
-      <Button onClick={onNext}>Next</Button>
-    </div>
-  );
 }
 
 /* ===================== Edit mode ===================== */

@@ -1,7 +1,7 @@
 /**
  * /reset-password
  *
- * The destination the email-link BE handler redirects to. URL params:
+ * Where people choose a password, from a reset email or a business invite. URL params:
  *  - ?token=... : the verification token, BE has already validated expiry.
  *  - ?error=INVALID_TOKEN : link was bad or expired. Show recovery state.
  *
@@ -39,7 +39,7 @@ export function ResetPasswordPage() {
     return (
       <AuthLayout
         title="This link is no longer valid"
-        subtitle="Reset links expire after one hour, and each link only works once."
+        subtitle="Links expire after a while, and each one only works once."
         footer={
           <span>
             <Link to="/forgot-password">Request a new link</Link> or{' '}

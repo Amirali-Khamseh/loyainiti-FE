@@ -48,7 +48,7 @@ customer pages for any shop they're a member of).
 ### Authentication
 
 Email + password auth backed by session cookies (`better-auth`). The sign-in screen
-routes new users to a **Customer** or **Business** sign-up flow. Sign-up collects country + city so the explorer
+links to customer sign-up; business accounts are created by an administrator, who invites the owner by email. Sign-up collects country + city so the explorer
 can surface local shops first; passwords require 8+ characters with a letter and a number.
 
 | Sign in | Create account |

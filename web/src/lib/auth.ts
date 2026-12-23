@@ -16,12 +16,12 @@ export const auth = createAuthClient({
   baseURL: API_URL,
   plugins: [
     adminClient(),
-    // Teaches the client about the BE's custom user fields so signUp.email is
-    // typed to accept country/city and they appear on session.user.
+    // Sign-up accepts these too. They are stored on the profile, so read them
+    // from /api/me; they are not on session.user.
     inferAdditionalFields({
       user: {
-        country: { type: 'string', required: false },
-        city: { type: 'string', required: false },
+        country: { type: 'string', required: false, returned: false },
+        city: { type: 'string', required: false, returned: false },
       },
     }),
   ],
@@ -34,6 +34,4 @@ export type SessionUser = {
   email: string;
   name: string;
   role: Role;
-  country?: string | null;
-  city?: string | null;
 };

@@ -591,9 +591,9 @@ export function LandingPage() {
         padding={40}
         style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}
       >
-        <h2 className="h2" style={{ color: '#FFFFFF' }}>bring your business onto the network</h2>
+        <h2 className="h2" style={{ color: '#FFFFFF' }}>one QR code, every shop you love</h2>
         <p className="body" style={{ color: 'rgba(255,255,255,0.85)', maxWidth: 480 }}>
-          Set up a loyalty program, publish your menu, and start scanning customers in, all from loyainiti.
+          Create your account, show your code at the counter, and watch the rewards add up.
         </p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link to="/sign-up" style={ctaPrimary}>

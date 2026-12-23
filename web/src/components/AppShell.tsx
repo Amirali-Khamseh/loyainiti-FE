@@ -67,9 +67,7 @@ export function AppShell() {
   });
   const bizRoles = (myBiz.data ?? []).map((b) => b.staffRole);
 
-  // Auto-set activeBusinessId from the API result so business owners who
-  // never went through the onboarding wizard (e.g. seeded accounts) can
-  // still access /admin/business without "not a staff member" errors.
+  // Pick a business to manage, unless the one chosen earlier is still ours.
   useEffect(() => {
     if (!myBiz.data?.length) return;
     const current = getActiveBusinessId();
