@@ -461,7 +461,7 @@ function EditBusiness({ businessId }: { businessId: string }) {
 type PickerCategory = { id: string; name: string; slug: string; parentId: string | null };
 
 /**
- * Hierarchical category picker matching the mobile app: each main (parent)
+ * Hierarchical category picker: each main (parent)
  * category is an accordion row; expanding it reveals its sub-categories as
  * checkboxes. Selection is on sub-categories only. Parents with selected
  * children auto-expand in edit mode and show a count badge.

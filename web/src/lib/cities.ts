@@ -3,7 +3,6 @@
  * Generated from the GeoNames dataset via the all-the-cities npm package,
  * with district entries removed and names standardised to English where a
  * common English form exists (Florence, Rome, Cologne, …).
- * Mirror of `mobile/src/lib/cities.ts` — keep both in sync.
  */
 export const CITIES_BY_COUNTRY: Record<string, string[]> = {
   Austria: [

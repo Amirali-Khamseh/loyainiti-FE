@@ -1,7 +1,6 @@
 /**
  * Curated country list for sign-up and business-profile location pickers.
- * Mirrored in `mobile/src/lib/countries.ts` per the repo's duplicate-not-share
- * convention. `name` is the value persisted on user/business records, so it must
+ * `name` is the value persisted on user/business records, so it must
  * stay consistent with the seed data (e.g. "United Kingdom", "Italy").
  */
 export type Country = { code: string; name: string };

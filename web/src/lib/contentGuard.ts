@@ -6,11 +6,7 @@
  * is never even sent); the backend calls it in a global preValidation hook as
  * the authoritative gate.
  *
- * IMPORTANT: this file is duplicated byte-for-byte in three places — there is no
- * shared package between the projects. Keep all copies in sync:
- *   - web/src/lib/contentGuard.ts
- *   - mobile/src/lib/contentGuard.ts
- *   - loyainiti-BE  src/lib/contentGuard.ts
+ * The backend keeps its own copy of this file; keep both in sync.
  */
 
 export type DangerousPattern = { name: string; regex: RegExp };

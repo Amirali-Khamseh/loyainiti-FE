@@ -1,8 +1,9 @@
 node_modules
 dist
 build
-.expo
-.expo-shared
+# Generated native projects (they embed API keys)
+android/
+ios/
 *.log
 .env
 .env.local
