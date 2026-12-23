@@ -99,8 +99,7 @@ export function ScanPage() {
         <span className="label">Scan a customer</span>
         <h1 className="h1" style={{ marginTop: 8 }}>Record a visit</h1>
         <p className="body" style={{ color: 'var(--fg-2)', marginTop: 8 }}>
-          Type or paste the customer's QR code id. The mobile app uses the camera; on web, ask the
-          customer to read the 12-character code from their My QR screen.
+          Type or paste the customer's QR code id, or ask the customer to read the 12-character code from their My QR screen.
         </p>
 
         <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>

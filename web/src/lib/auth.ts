@@ -3,8 +3,7 @@ import { adminClient, inferAdditionalFields } from 'better-auth/client/plugins';
 import { API_URL } from './api';
 
 /**
- * Better Auth React client. Uses session cookies (set by the BE), works
- * cross-origin because BE CORS is `origin: true, credentials: true`.
+ * Better Auth React client. Uses session cookies.
  *
  * Surface:
  *   auth.signIn.email({ email, password })

@@ -1,10 +1,9 @@
 # loyainiti-FE
 
-Frontend monorepo for [`loyainiti-BE`](https://github.com/Amirali-Khamseh/loyainiti-BE). Two independent applications share a single design system:
+Frontend for loyainiti:
 
 - **`web/`** — Vite + React + TypeScript. Browser app for both customers and business owners.
-- **`mobile/`** — Expo (React Native) + TypeScript. iOS/Android app with native QR scanner.
-- **`design-system/`** — Canonical CSS tokens, TS tokens, SVG assets, and HTML component previews. Both apps duplicate from here.
+- **`design-system/`** — Canonical CSS tokens, SVG assets, and HTML component previews. `web/` keeps its own copy.
 
 ## Setup
 
@@ -12,37 +11,32 @@ Frontend monorepo for [`loyainiti-BE`](https://github.com/Amirali-Khamseh/loyain
 # Web
 cd web
 npm install
-cp .env.example .env       # point VITE_API_URL at the BE
+cp .env.example .env
 npm run dev                # http://localhost:5173
-
-# Mobile (Expo)
-cd mobile
-npm install
-cp .env.example .env       # EXPO_PUBLIC_API_URL
-npx expo start             # scan QR with Expo Go
 ```
 
-The backend defaults to `http://localhost:3000`. Start it from the `loyainiti-BE` repo:
+The browser only ever calls `/api` on its own address. In development, Vite forwards those requests to `http://localhost:3000`, so start the backend first.
 
-```bash
-docker compose up -d postgres
-npm run db:migrate
-npm run dev
-```
+## Deployment
+
+Hosted on Vercel with `web` as the root directory. `web/vercel.json` forwards `/api` to the backend. Set these environment variables in Vercel:
+
+- `BACKEND_URL`: the backend address, without a trailing slash. Never give it a `VITE_` prefix, which would publish it in the bundle.
+- `VITE_R2_PUBLIC_BASE_URL`: the public address of uploaded images.
 
 ## Stack
 
-| Concern | Web | Mobile |
-| --- | --- | --- |
-| Framework | Vite 5 + React 18 + TS strict | Expo SDK 52 + Expo Router 4 + TS strict |
-| Routing | React Router 6 | Expo Router (file-based) |
-| Data | TanStack Query 5 | TanStack Query 5 |
-| Auth | `better-auth/react` (session cookies) | `better-auth/react` + `@better-auth/expo` |
-| Styling | CSS Modules + `tokens.css` | RN `StyleSheet` + `tokens.ts` |
-| Forms | `react-hook-form` + `zod` | same |
-| Icons | `lucide-react` | `lucide-react-native` |
-| Charts | `recharts` | `victory-native` |
-| QR scan | manual entry (camera follow-up) | `expo-camera` |
+| Concern | Web |
+| --- | --- |
+| Framework | Vite 5 + React 18 + TS strict |
+| Routing | React Router 6 |
+| Data | TanStack Query 5 |
+| Auth | `better-auth/react` (session cookies) |
+| Styling | CSS Modules + `tokens.css` |
+| Forms | `react-hook-form` + `zod` |
+| Icons | `lucide-react` |
+| Charts | `recharts` |
+| QR scan | manual entry (camera follow-up) |
 
 ## Web app walkthrough
 
@@ -51,14 +45,10 @@ demo data. Role-based routing decides what each account sees: a customer sees th
 customer pages; a `business_owner` / `staff` user sees the business console (plus the
 customer pages for any shop they're a member of).
 
-> The internal SaaS admin console (`/_console/*`) is intentionally not shown here — it
-> is hidden from the public app and used only for platform operations.
-
 ### Authentication
 
 Email + password auth backed by session cookies (`better-auth`). The sign-in screen
-routes new users to a **Customer** or **Business** sign-up flow, and every form carries
-a hidden honeypot field to trap bots. Sign-up collects country + city so the explorer
+routes new users to a **Customer** or **Business** sign-up flow. Sign-up collects country + city so the explorer
 can surface local shops first; passwords require 8+ characters with a letter and a number.
 
 | Sign in | Create account |
@@ -115,8 +105,7 @@ a *Top customers* leaderboard. Weekly / monthly activity can be exported to Exce
 
 ![Stats dashboard](docs/screenshots/stats.png)
 
-**Scan** — record a visit by typing or pasting the customer's QR code id (the mobile app
-uses the camera). The panel then shows that customer's reward progress.
+**Scan** — record a visit by typing or pasting the customer's QR code id. The panel then shows that customer's reward progress.
 
 ![Scan](docs/screenshots/scan.png)
 

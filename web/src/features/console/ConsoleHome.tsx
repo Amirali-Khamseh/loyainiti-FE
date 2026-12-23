@@ -4,11 +4,6 @@ import { LogOut, ShieldCheck, Users, Store, Tag, MessageSquare } from 'lucide-re
 import { auth } from '../../lib/auth';
 import { Card } from '../../components/Card';
 
-/**
- * Admin console landing. Phase 1 ships the gated shell + the cards below as
- * placeholders; Users / Businesses / Categories / Reviews management are wired
- * up in Phase 4. Everything here is reachable only at /_console with role=admin.
- */
 const sections = [
   { icon: <Users size={20} />, title: 'Users', desc: 'Roles, bans, impersonation' },
   { icon: <Store size={20} />, title: 'Businesses', desc: 'Assign staff & roles' },

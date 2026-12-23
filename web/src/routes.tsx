@@ -95,7 +95,7 @@ export const router = createBrowserRouter([
         ],
       },
 
-      // Hidden SaaS admin console (not linked from the public app)
+      // Admin console
       { path: '/_console/login', element: <ConsoleLoginPage /> },
       {
         path: '/_console',
